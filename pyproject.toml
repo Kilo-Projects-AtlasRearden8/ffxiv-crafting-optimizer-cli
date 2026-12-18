@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ffxiv-crafting-optimizer"
+version = "0.1.0"
+description = "Local-first CLI that helps FFXIV crafters find profitable crafts by comparing material costs vs sale prices."
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+dependencies = [
+    "typer>=0.9",
+]
+
+[project.scripts]
+ffxiv-craft = "ffxiv_crafting_optimizer.cli:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.setuptools.packages.find]
+include = ["ffxiv_crafting_optimizer*"]
