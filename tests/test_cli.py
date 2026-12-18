@@ -40,6 +40,30 @@ def test_add_recipe_invalid_material(tmp_path, monkeypatch):
     assert result.exit_code != 0
 
 
+def test_add_recipe_negative_sale_price(tmp_path, monkeypatch):
+    runner = _runner_with_tmp(tmp_path, monkeypatch)
+    result = runner.invoke(cli.app, ["add-recipe", "X", "X", "-5"])
+    assert result.exit_code != 0
+
+
+def test_add_recipe_negative_craft_cost(tmp_path, monkeypatch):
+    runner = _runner_with_tmp(tmp_path, monkeypatch)
+    result = runner.invoke(cli.app, ["add-recipe", "X", "X", "100", "--craft-cost", "-5"])
+    assert result.exit_code != 0
+
+
+def test_add_recipe_negative_quantity(tmp_path, monkeypatch):
+    runner = _runner_with_tmp(tmp_path, monkeypatch)
+    result = runner.invoke(cli.app, ["add-recipe", "X", "X", "100", "-m", "Ore:-1"])
+    assert result.exit_code != 0
+
+
+def test_set_price_negative(tmp_path, monkeypatch):
+    runner = _runner_with_tmp(tmp_path, monkeypatch)
+    result = runner.invoke(cli.app, ["set-price", "Ore", "-10"])
+    assert result.exit_code != 0
+
+
 def test_list_recipes(tmp_path, monkeypatch):
     runner = _runner_with_tmp(tmp_path, monkeypatch)
     runner.invoke(cli.app, ["add-recipe", "Steel Ingot", "Steel Ingot", "500"])

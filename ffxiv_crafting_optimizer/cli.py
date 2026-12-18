@@ -4,17 +4,13 @@ import typer
 
 from .calculator import compute_profit, find_profitable
 from .prices import PriceFetcher
-from .storage import DataStore, DEFAULT_DATA_DIR
+from .storage import DataStore
 
 app = typer.Typer(
     name="ffxiv-craft",
     help="Local-first CLI that helps FFXIV crafters find profitable crafts "
     "by comparing material costs vs sale prices.",
 )
-
-
-def _build(store: DataStore, fetcher: PriceFetcher):
-    return store, fetcher
 
 
 @app.command()
@@ -33,6 +29,12 @@ def add_recipe(
     ),
 ):
     """Add or update a crafting recipe and its expected sale price."""
+    if sale_price < 0:
+        typer.secho("Sale price cannot be negative.", fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+    if craft_cost < 0:
+        typer.secho("Craft cost cannot be negative.", fg=typer.colors.RED)
+        raise typer.Exit(code=1)
     store = DataStore()
     materials = []
     for entry in material:
@@ -44,6 +46,9 @@ def add_recipe(
             qty_int = int(qty)
         except ValueError:
             typer.secho(f"Invalid quantity '{qty}' in '{entry}'", fg=typer.colors.RED)
+            raise typer.Exit(code=1)
+        if qty_int < 0:
+            typer.secho(f"Quantity cannot be negative in '{entry}'", fg=typer.colors.RED)
             raise typer.Exit(code=1)
         materials.append({"item": item.strip(), "qty": qty_int})
 
@@ -131,6 +136,9 @@ def set_price(
     price: int = typer.Argument(..., help="Price in gil"),
 ):
     """Track a manual price for an item (used by profitability checks)."""
+    if price < 0:
+        typer.secho("Price cannot be negative.", fg=typer.colors.RED)
+        raise typer.Exit(code=1)
     store = DataStore()
     store.set_price(item, price)
     typer.secho(f"Tracked {item} at {price} gil", fg=typer.colors.GREEN)
